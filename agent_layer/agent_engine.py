@@ -13,7 +13,7 @@ import random
 import time
 import traceback
 import gc
-from datetime import datetime
+from timeutil import utc_now
 
 from config import Timing
 from database import SupabaseStore
@@ -30,7 +30,7 @@ class AgentExecutionController:
         self.db = SupabaseStore()
         self.agent = AgentReasoningCore(self.db)
         self._running = False
-        self._start_time = datetime.utcnow()
+        self._start_time = utc_now()
         self._total_cycles = 0
         self._total_offers = 0
 
@@ -60,7 +60,7 @@ class AgentExecutionController:
                 self._total_offers += summary.get("offers_found", 0)
 
                 # Print cumulative stats
-                runtime = datetime.utcnow() - self._start_time
+                runtime = utc_now() - self._start_time
                 print(f"\n[AgentEngine] Cumulative: {self._total_cycles} cycles, "
                       f"{self._total_offers} offers, runtime: {runtime}")
 
@@ -103,7 +103,7 @@ class AgentExecutionController:
         print("[AgentEngine] Shutting down...")
         await self.agent.shutdown()
 
-        runtime = datetime.utcnow() - self._start_time
+        runtime = utc_now() - self._start_time
         print(f"[AgentEngine] Total cycles: {self._total_cycles}")
         print(f"[AgentEngine] Total offers: {self._total_offers}")
         print(f"[AgentEngine] Runtime: {runtime}")
