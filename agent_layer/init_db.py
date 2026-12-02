@@ -171,8 +171,10 @@ def main():
                 print(f"\n✓ Keywords in pool: {count}")
                 if count < 10:
                     print("  [!] Warning: Low keyword count, seed may be needed")
-        except:
-            pass
+            else:
+                print(f"\n[!] Could not read keyword_pool (HTTP {resp.status_code})")
+        except (requests.RequestException, ValueError) as exc:
+            print(f"\n[!] Could not check keyword count: {exc}")
         
         return True
 
