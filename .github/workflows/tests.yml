@@ -11,5 +11,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: python -m pip install pytest python-dotenv
+      # fetcher.py (imported by test_fetcher_extractor.py) needs aiohttp, bs4 and the lxml parser
+      - run: python -m pip install pytest python-dotenv aiohttp beautifulsoup4 lxml
       - run: python -m pytest -q agent_layer/tests
