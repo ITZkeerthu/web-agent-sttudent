@@ -5,6 +5,7 @@ Optimized for minimal queries and O(1) lookups.
 from typing import List, Dict, Optional, Any, Set
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from timeutil import utc_now
 import hashlib
 import asyncio
 
@@ -120,7 +121,7 @@ class SupabaseStore:
     
     async def archive_old_urls(self):
         """Move URLs older than 90 days to archive table."""
-        cutoff = datetime.utcnow() - timedelta(days=Limits.ARCHIVE_DAYS)
+        cutoff = utc_now() - timedelta(days=Limits.ARCHIVE_DAYS)
         
         # Select old URLs
         old_urls = self.client.table("processed_urls")\
@@ -187,7 +188,7 @@ class SupabaseStore:
             self.client.table("domains")\
                 .update({
                     "trust_score": new_trust,
-                    "last_seen": datetime.utcnow().isoformat(),
+                    "last_seen": utc_now().isoformat(),
                     "offer_count": new_offers,
                     "spam_count": new_spam,
                     "is_blacklisted": is_blacklisted
@@ -207,7 +208,7 @@ class SupabaseStore:
                 .insert({
                     "domain": domain,
                     "trust_score": trust_delta,
-                    "last_seen": datetime.utcnow().isoformat(),
+                    "last_seen": utc_now().isoformat(),
                     "offer_count": 1 if is_offer else 0,
                     "spam_count": 1 if is_spam else 0,
                     "is_blacklisted": is_blacklisted
@@ -272,7 +273,7 @@ class SupabaseStore:
                         "category": "core",
                         "yield_score": 1.0,
                         "usage_count": 0,
-                        "last_used": datetime.utcnow().isoformat(),
+                        "last_used": utc_now().isoformat(),
                         "is_active": True
                     })
         
@@ -319,7 +320,7 @@ class SupabaseStore:
                 .update({
                     "yield_score": new_yield,
                     "usage_count": new_count,
-                    "last_used": datetime.utcnow().isoformat()
+                    "last_used": utc_now().isoformat()
                 })\
                 .eq("term", term)\
                 .execute()
@@ -355,7 +356,7 @@ class SupabaseStore:
                 "category": "learned",
                 "yield_score": 0.5,
                 "usage_count": 0,
-                "last_used": datetime.utcnow().isoformat(),
+                "last_used": utc_now().isoformat(),
                 "is_active": True
             })\
             .execute()
@@ -406,7 +407,7 @@ class SupabaseStore:
                     "term": term,
                     "context": context,
                     "frequency": 1,
-                    "discovered_at": datetime.utcnow().isoformat(),
+                    "discovered_at": utc_now().isoformat(),
                     "promoted": False
                 })\
                 .execute()

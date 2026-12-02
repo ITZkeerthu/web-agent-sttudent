@@ -4,7 +4,7 @@ Optional HTTP server for Docker/k8s health checks.
 """
 import asyncio
 from aiohttp import web
-from datetime import datetime
+from timeutil import utc_now
 
 from config import Limits, Thresholds
 
@@ -15,14 +15,14 @@ class HealthServer:
     def __init__(self, engine_ref=None, port: int = 8080):
         self.engine = engine_ref
         self.port = port
-        self._start_time = datetime.utcnow()
+        self._start_time = utc_now()
     
     async def health_handler(self, request):
         """Basic health check."""
         return web.json_response({
             "status": "healthy",
-            "timestamp": datetime.utcnow().isoformat(),
-            "uptime": str(datetime.utcnow() - self._start_time)
+            "timestamp": utc_now().isoformat(),
+            "uptime": str(utc_now() - self._start_time)
         })
     
     async def stats_handler(self, request):

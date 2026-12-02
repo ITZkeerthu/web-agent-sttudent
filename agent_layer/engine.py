@@ -7,7 +7,7 @@ import random
 import time
 import traceback
 import gc
-from datetime import datetime
+from timeutil import utc_now
 from typing import List, Dict, Optional
 import json
 
@@ -40,7 +40,7 @@ class ExecutionController:
         
         self._cycle_count = 0
         self._error_count = 0
-        self._start_time = datetime.utcnow()
+        self._start_time = utc_now()
         self._running = False
     
     async def initialize(self):
@@ -63,7 +63,7 @@ class ExecutionController:
         self._cycle_count += 1
         
         print(f"\n{'='*60}")
-        print(f"[Engine] Cycle #{self._cycle_count} | Time: {datetime.utcnow().isoformat()}")
+        print(f"[Engine] Cycle #{self._cycle_count} | Time: {utc_now().isoformat()}")
         print(f"{'='*60}")
         
         try:
@@ -212,7 +212,7 @@ class ExecutionController:
             'url_hash': url_hash,
             'canonical_url': canonical,
             'domain': domain,
-            'processed_at': datetime.utcnow().isoformat(),
+            'processed_at': utc_now().isoformat(),
             'score': score_result.score,
             'spam_score': score_result.spam_score,
             'is_offer': score_result.is_offer
@@ -247,7 +247,7 @@ class ExecutionController:
                 description=content.get('description', '')[:500],
                 benefits_found=benefits,
                 score=score_result.score,
-                discovered_at=datetime.utcnow()
+                discovered_at=utc_now()
             )
             
             await self.db.insert_offer(offer)
@@ -338,7 +338,7 @@ class ExecutionController:
         gc.collect()
         
         # Stats
-        runtime = datetime.utcnow() - self._start_time
+        runtime = utc_now() - self._start_time
         print(f"[Engine] Total cycles: {self._cycle_count}")
         print(f"[Engine] Total runtime: {runtime}")
         print("[Engine] Shutdown complete")

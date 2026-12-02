@@ -12,7 +12,7 @@ import json
 import asyncio
 import traceback
 from typing import Dict, List, Optional, Any
-from datetime import datetime
+from timeutil import utc_now
 from dataclasses import dataclass
 
 from llm_client import agent_llm, LLMResponse
@@ -96,7 +96,7 @@ class AgentReasoningCore:
         """
         self._cycle_count += 1
         self.memory.state.cycle_number = self._cycle_count
-        cycle_start = datetime.utcnow()
+        cycle_start = utc_now()
         actions_taken = 0
         offers_found = 0
         urls_processed = 0
@@ -167,7 +167,7 @@ class AgentReasoningCore:
         await self.db.flush_batch()
         self.memory.record_cycle_yield(offers_found)
 
-        cycle_time = (datetime.utcnow() - cycle_start).total_seconds()
+        cycle_time = (utc_now() - cycle_start).total_seconds()
 
         summary = {
             "cycle": self._cycle_count,
@@ -346,7 +346,7 @@ Respond with JSON only."""
                         'url_hash': url_hash,
                         'canonical_url': canonical,
                         'domain': domain,
-                        'processed_at': datetime.utcnow().isoformat(),
+                        'processed_at': utc_now().isoformat(),
                         'score': score_data['score'],
                         'spam_score': score_data['spam_score'],
                         'is_offer': score_data['is_offer'],
@@ -375,7 +375,7 @@ Respond with JSON only."""
                             description=browse_result.data.get("description", "")[:500],
                             benefits_found=score_data.get("benefits_found", []),
                             score=score_data["score"],
-                            discovered_at=datetime.utcnow(),
+                            discovered_at=utc_now(),
                         )
                         await self.db.insert_offer(offer)
                         offers_found += 1
@@ -423,7 +423,7 @@ Respond with JSON only."""
                         'url_hash': url_hash,
                         'canonical_url': canonical,
                         'domain': domain,
-                        'processed_at': datetime.utcnow().isoformat(),
+                        'processed_at': utc_now().isoformat(),
                         'score': score_data['score'],
                         'spam_score': score_data['spam_score'],
                         'is_offer': score_data['is_offer'],
@@ -442,7 +442,7 @@ Respond with JSON only."""
                             description=browse_result.data.get("description", "")[:500],
                             benefits_found=score_data.get("benefits_found", []),
                             score=score_data["score"],
-                            discovered_at=datetime.utcnow(),
+                            discovered_at=utc_now(),
                         )
                         await self.db.insert_offer(offer)
                         offers_found += 1
