@@ -101,28 +101,35 @@ class AgentLLM:
             )
 
     def _try_parse_json(self, text: str) -> Optional[Dict]:
-        """Extract JSON from LLM output (may be wrapped in markdown)."""
+        """Extract a JSON object from LLM output (may be wrapped in markdown).
+
+        Only JSON objects (dicts) are returned; bare scalars or arrays such as
+        ``5`` or ``[1, 2]`` are treated as unparseable so callers can rely on
+        ``parsed.get(...)`` working.
+        """
+        def _load(candidate: str) -> Optional[Dict]:
+            try:
+                value = json.loads(candidate)
+            except json.JSONDecodeError:
+                return None
+            return value if isinstance(value, dict) else None
+
         # Try direct parse
-        try:
-            return json.loads(text)
-        except json.JSONDecodeError:
-            pass
+        parsed = _load(text)
+        if parsed is not None:
+            return parsed
 
         # Try extracting from ```json ... ``` blocks
         match = re.search(r'```(?:json)?\s*\n?(.*?)\n?```', text, re.DOTALL)
         if match:
-            try:
-                return json.loads(match.group(1).strip())
-            except json.JSONDecodeError:
-                pass
+            parsed = _load(match.group(1).strip())
+            if parsed is not None:
+                return parsed
 
         # Try finding first { ... } block
         match = re.search(r'\{.*\}', text, re.DOTALL)
         if match:
-            try:
-                return json.loads(match.group(0))
-            except json.JSONDecodeError:
-                pass
+            return _load(match.group(0))
 
         return None
 
