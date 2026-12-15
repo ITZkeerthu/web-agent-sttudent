@@ -185,17 +185,23 @@ class DuckDuckGoScraper:
                 if status != 200:
                     return []
                 
-                # Check for CAPTCHA
-                if self._check_for_captcha(html):
+                # Extract URLs first: a page that returned real results is not
+                # a challenge page, even if a snippet contains words like "blocked".
+                urls = self._extract_urls_from_html(html)
+                
+                # Check for CAPTCHA only when no results were found
+                if not urls and self._check_for_captcha(html):
                     self._cooldown_until = time.time() + Timing.COOLDOWN_ON_429
                     raise CaptchaError("CAPTCHA or challenge detected")
                 
-                # Extract URLs
-                urls = self._extract_urls_from_html(html)
                 print(f"[Scraper] Found {len(urls)} URLs")
                 
                 return urls
                 
+        except ScrapingError:
+            # Let rate-limit / CAPTCHA signals reach search_batch so it can stop
+            raise
+        
         except asyncio.TimeoutError:
             print(f"[Scraper] Timeout for query: {query[:50]}")
             return []
