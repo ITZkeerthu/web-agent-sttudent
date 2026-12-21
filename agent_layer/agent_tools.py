@@ -187,7 +187,8 @@ class KeywordExpansionTool:
                 for benefit in benefits[:6]:
                     queries.append(f"{focus_vertical} {benefit} student")
                 for entity in entities[:5]:
-                    queries.append(f"{entity} {focus_vertical} {benefit}")
+                    for benefit in benefits[:2]:
+                        queries.append(f"{entity} {focus_vertical} {benefit}")
             elif recent_terms:
                 # Expand from recent successful terms using synonyms
                 for term in recent_terms[:5]:
@@ -346,7 +347,7 @@ class StatsTool:
                 "blacklisted_domains": blacklisted.count or 0,
                 "top_domains": top_domains_result.data[:5],
                 "recent_offers": [
-                    {"domain": o["domain"], "title": o.get("title", "")[:60], "score": o["score"]}
+                    {"domain": o["domain"], "title": (o.get("title") or "")[:60], "score": o["score"]}
                     for o in (recent_offers_result.data or [])
                 ],
             }
