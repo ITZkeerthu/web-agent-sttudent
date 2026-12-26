@@ -30,10 +30,13 @@ class HealthServer:
         if not self.engine:
             return web.json_response({"error": "Engine not available"}, status=503)
         
+        # Not every engine variant tracks every counter (e.g. agent_engine),
+        # so fall back to defaults instead of raising AttributeError (HTTP 500).
+        start_time = getattr(self.engine, "_start_time", self._start_time)
         return web.json_response({
-            "cycles_completed": self.engine._cycle_count,
-            "errors_count": self.engine._error_count,
-            "start_time": self.engine._start_time.isoformat()
+            "cycles_completed": getattr(self.engine, "_cycle_count", 0),
+            "errors_count": getattr(self.engine, "_error_count", 0),
+            "start_time": start_time.isoformat()
         })
     
     async def start(self):
